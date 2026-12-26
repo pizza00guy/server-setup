@@ -1,0 +1,18 @@
+# Binaries / secrets
+*.key
+*.pem
+id_rsa
+id_ed25519
+.env
+.env.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Temp
+tmp/
+*.tmp

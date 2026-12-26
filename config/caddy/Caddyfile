@@ -1,0 +1,11 @@
+# Caddyfile - reverse proxy with automatic HTTPS
+# Replace example.com with your domain.
+
+example.com {
+    reverse_proxy localhost:3000
+}
+
+# Add more sites:
+# api.example.com {
+#     reverse_proxy localhost:4000
+# }
