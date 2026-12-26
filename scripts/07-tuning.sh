@@ -24,5 +24,47 @@ sysctl --system
 systemctl disable --now bluetooth 2>/dev/null || true
 systemctl disable --now cups 2>/dev/null || true
 
+# CPU governor: ondemand for server use (saves power/heat on FX CPUs)
+if command -v cpufreq-set >/dev/null 2>&1; then
+  cpufreq-set -g ondemand 2>/dev/null || true
+fi
+# Also set via sysfs for all cores
+echo 'ondemand' > /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor 2>/dev/null || true
+
+# Make governor persistent across reboots
+cat > /etc/systemd/system/cpu-governor.service <<'EOF'
+[Unit]
+Description=Set CPU governor to ondemand
+After=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash -c "echo ondemand > /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor"
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl daemon-reload
+systemctl enable cpu-governor.service 2>/dev/null || true
+
+# GPU power management (only if AMD GPU present)
+if lspci | grep -qi 'radeon\|amdgpu'; then
+  echo "[07] AMD GPU detected - applying power management"
+  # Find the card
+  for card in /sys/class/drm/card*/device; do
+    if [ -f "$card/power_dpm_state" ]; then
+      echo 'balanced' > "$card/power_dpm_state" 2>/dev/null || true
+    fi
+    if [ -f "$card/power_dpm_force_performance_level" ]; then
+      echo 'auto' > "$card/power_dpm_force_performance_level" 2>/dev/null || true
+    fi
+  done
+  echo "  GPU: power_dpm_state=balanced, performance_level=auto"
+  echo "  Tip: remove GPU entirely if not needed for compute (saves ~275W)"
+fi
+
 echo "[07] Done"
 echo "  Swappiness=10, cache pressure=50"
+echo "  CPU governor: ondemand"
+echo "  GPU power management: applied (if AMD GPU present)"

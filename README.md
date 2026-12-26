@@ -2,6 +2,17 @@
 
 Optimized bootstrap for a small Linux server (VPS). No AI models, no GPU. Focus: security, low memory footprint, simple ops.
 
+## Hardware (this build)
+
+- Motherboard: ASRock Fatal1ty 990FX Killer (AM3+, ATX)
+- GPU: MSI R9 390 Gaming 8G (3 slots, 8GB VRAM) - optional, remove for pure server
+- PSU: be quiet! Pure Power 10 CM (modular)
+- CPU Cooler: Scythe Mugen 3/4 (tower, ~160mm)
+- RAM: DDR3, 8-16GB recommended
+- Storage: SATA SSD (no native NVMe on 990FX)
+
+See `docs/hardware.md` for full compatibility analysis and optimization notes.
+
 ## Target
 
 - OS: Debian 12 (Bookworm) minimal or Ubuntu Server 24.04 LTS minimal
